@@ -15,8 +15,8 @@ const CONFIG = {
   EVENT_DATE: '2027-02-27',
   EVENT_TIME: '17:00:00',
   
-  // Дата дедлайна для изменения ответа
-  DEADLINE_DATE: '2027-02-01',
+  // Дата дедлайна для изменения ответа (за 10 дней до мероприятия)
+  DEADLINE_DATE: '2027-02-17',
   
   // URL веб-приложения Google Apps Script
   GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwRTD_0ucyHR6S-_TG6Ca_Z509DdXy6GoOuU_A0Fy0G2C3bVGOnZJQehdWZbUP0Ta44HQ/exec',
@@ -555,7 +555,7 @@ function updateParallaxLoop() {
 }
 requestAnimationFrame(updateParallaxLoop);
 
-// --- ВАЛИДАЦИЯ ИМЕНИ ---
+// --- ВАЛИДАЦИЯ ИМЕНИ И АВТО-ВЫСОТА ПОЛЯ ---
 function clearNameError() {
   const input = document.getElementById('guestName');
   const tooltip = document.getElementById('nameErrorTooltip');
@@ -564,6 +564,25 @@ function clearNameError() {
     input.classList.remove('border-[#E63946]', 'ring-2', 'ring-[#DFB254]', 'input-shake');
     input.classList.add('border-[#DFB254]/60');
   }
+}
+
+function autoResizeGuestInput(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  const minH = 52;
+  const maxH = 145;
+  const nextHeight = Math.max(minH, Math.min(el.scrollHeight, maxH));
+  el.style.height = nextHeight + 'px';
+}
+
+// Подсчет количества гостей по тексту (разделители: запятая, точка с запятой, перенос строки или союз "и")
+function countGuestsFromText(text) {
+  if (!text || typeof text !== 'string') return 0;
+  const items = text
+    .split(/[,;\n]+|\s+и\s+/i)
+    .map(s => s.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items.length : 1;
 }
 
 // --- УПРАВЛЕНИЕ LOCALSTORAGE ---
@@ -606,10 +625,23 @@ function renderRSVPState() {
 
     const statusIcon = document.getElementById('savedStatusIcon');
     const statusTitle = document.getElementById('savedStatusTitle');
+    const guestLabelEl = document.getElementById('savedGuestLabel');
     const guestNameEl = document.getElementById('savedGuestName');
     const statusNote = document.getElementById('savedStatusNote');
     const editBtn = document.getElementById('editRSVPBtn');
     const deadlineText = document.getElementById('savedDeadlineNotice');
+
+    const guestsCount = typeof savedData.guestsCount === 'number'
+      ? savedData.guestsCount
+      : countGuestsFromText(savedData.name);
+
+    if (guestLabelEl) {
+      if (savedData.attending === 'yes' && guestsCount > 1) {
+        guestLabelEl.textContent = `Гости (${guestsCount} чел.):`;
+      } else {
+        guestLabelEl.textContent = guestsCount > 1 ? 'Гости:' : 'Гость:';
+      }
+    }
 
     if (guestNameEl) {
       guestNameEl.textContent = savedData.name;
@@ -627,7 +659,7 @@ function renderRSVPState() {
         statusTitle.textContent = 'Присутствие подтверждено!';
       }
       if (statusNote) {
-        statusNote.innerHTML = 'С нетерпением ждём вас на праздновании 60-летнего Юбилея <strong>27 февраля 2027 г. в 18:00</strong>!';
+        statusNote.innerHTML = 'С нетерпением ждём вас на праздновании 60-летнего Юбилея <strong>27 февраля 2027 г.</strong> (сбор гостей в 17:00)!';
       }
     } else {
       if (statusIcon) {
@@ -654,7 +686,7 @@ function renderRSVPState() {
     } else {
       if (editBtn) editBtn.classList.remove('hidden');
       if (deadlineText) {
-        deadlineText.innerHTML = 'Вы можете изменить ответ до <strong>1 февраля 2027 года</strong>';
+        deadlineText.innerHTML = 'Вы можете изменить ответ до <strong>17 февраля 2027 года</strong>';
       }
     }
   } else {
@@ -672,7 +704,10 @@ function editRSVP() {
   
   if (savedData) {
     const nameInput = document.getElementById('guestName');
-    if (nameInput) nameInput.value = savedData.name || '';
+    if (nameInput) {
+      nameInput.value = savedData.name || '';
+      requestAnimationFrame(() => autoResizeGuestInput(nameInput));
+    }
 
     const yesRadio = document.querySelector('input[name="attendance"][value="yes"]');
     const noRadio = document.querySelector('input[name="attendance"][value="no"]');
@@ -732,11 +767,15 @@ async function handleRSVP(event) {
   // Получаем существующий ID или генерируем новый уникальный
   const savedData = getFromLocalStorage();
   const submissionId = savedData && savedData.id ? savedData.id : ('rsvp_ub_' + Date.now() + '_' + Math.random().toString(36).substr(2, 7));
+  const parsedCount = countGuestsFromText(name);
+  const guestsCount = attendance === 'yes' ? parsedCount : 0;
 
   const formData = {
     id: submissionId,
     name: name,
     attending: attendance,
+    guests: guestsCount,
+    guestsCount: guestsCount,
     timestamp: new Date().toISOString()
   };
 
@@ -773,10 +812,12 @@ async function handleRSVP(event) {
     // Настраиваем сообщение модального окна
     const modalText = document.getElementById('modalMessageText');
     if (modalText) {
+      const greetingPrefix = parsedCount > 1 ? 'Уважаемые' : 'Уважаемый(ая)';
       if (attendance === 'yes') {
-        modalText.innerHTML = `Уважаемый(ая) <strong>${name}</strong>!<br>Ваше присутствие подтверждено. С нетерпением ждём вас на торжестве 27 февраля 2027 года!`;
+        const countBadge = guestsCount > 1 ? ` (${guestsCount} чел.)` : '';
+        modalText.innerHTML = `${greetingPrefix} <strong>${name}</strong>!<br>Ваше присутствие${countBadge} подтверждено. С нетерпением ждём вас на торжестве 27 февраля 2027 года!`;
       } else {
-        modalText.innerHTML = `Уважаемый(ая) <strong>${name}</strong>!<br>Спасибо, что сообщили. Нам очень жаль, что вы не сможете быть с нами на юбилее.`;
+        modalText.innerHTML = `${greetingPrefix} <strong>${name}</strong>!<br>Спасибо, что сообщили. Нам очень жаль, что вы не сможете быть с нами на юбилее.`;
       }
     }
 
@@ -1066,6 +1107,7 @@ function setupPersonalization() {
     const input = document.getElementById('guestName');
     if (input && !input.value) {
       input.value = cleanName;
+      autoResizeGuestInput(input);
     }
 
     if (envelopeGreetingEl) {
