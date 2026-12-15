@@ -826,6 +826,34 @@
     .btn-open-envelope:active {
       transform: translateY(0px) scale(0.97);
     }
+
+    /* Стилизованный тонкий золотой скроллбар для поля гостей */
+    #guestName {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(223, 178, 84, 0.7) #1b0205;
+    }
+
+    #guestName::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #guestName::-webkit-scrollbar-track {
+      background: #1b0205;
+      border-radius: 0 4px 4px 0;
+    }
+
+    #guestName::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #FFE8B6 0%, #DFB254 55%, #A67C26 100%);
+      border-radius: 999px;
+    }
+
+    #guestName::-webkit-scrollbar-thumb:hover {
+      background: #FFE8B6;
+    }
+
+    #guestName::-webkit-scrollbar-button {
+      display: none;
+    }
   </style>
 </head>
 <body class="bg-silk-pattern text-[#FDFBF7] antialiased selection:bg-[#DFB254] selection:text-[#4A040A] overflow-hidden">
@@ -1265,8 +1293,8 @@
               <textarea id="guestName" rows="2"
                         placeholder="Например: Иван Иванов, Мария Иванова, Алексей"
                         oninput="clearNameError(); autoResizeGuestInput(this)"
-                        class="w-full bg-[#240206] border border-[#DFB254]/60 rounded px-3 py-2 text-xs text-white placeholder-[#DFB254]/40 focus:outline-none focus:border-[#DFB254] focus:ring-1 focus:ring-[#DFB254] transition shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] resize-none overflow-y-auto leading-relaxed"
-                        style="min-height: 52px; max-height: 145px;"></textarea>
+                        class="w-full bg-[#240206] border border-[#DFB254]/60 rounded px-3 py-2 text-xs text-white placeholder-[#DFB254]/40 focus:outline-none focus:border-[#DFB254] focus:ring-1 focus:ring-[#DFB254] transition shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] resize-none overflow-hidden leading-relaxed"
+                        style="min-height: 54px; max-height: 220px;"></textarea>
 
               <!-- Luxury Korean Invitation Custom Validation Tooltip -->
               <div id="nameErrorTooltip" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 transition-all duration-300">
@@ -1361,6 +1389,6 @@
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full text-white opacity-0 pointer-events-none text-center transition-all duration-300 transform -translate-y-10 z-[200]"></div>
 
   <!-- External Application Logic -->
-  <script src="app.js"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>
