@@ -1249,20 +1249,24 @@
             Пожалуйста, подтвердите ваше присутствие
           </p>
           <p class="text-[10px] text-center text-[#FFE8B6] mb-3 sm:mb-3.5 font-bold uppercase tracking-widest">
-            <strong class="text-[#DFB254]">до 1 февраля 2027 года</strong>
+            <strong class="text-[#DFB254]">до 17 февраля 2027 года</strong>
           </p>
 
           <form id="rsvpForm" onsubmit="handleRSVP(event)" novalidate class="space-y-3.5 sm:space-y-4">
 
-            <!-- Name Input -->
+            <!-- Name Input (Auto-expanding textarea for multiple guests) -->
             <div class="relative">
-              <label class="block text-[9px] uppercase tracking-widest text-[#FFE8B6] mb-1 font-bold">
-                Ваше Имя и Фамилия
+              <label for="guestName" class="block text-[9px] uppercase tracking-widest text-[#FFE8B6] mb-0.5 font-bold">
+                Имена и фамилии всех гостей
               </label>
-              <input type="text" id="guestName"
-                     placeholder="Например: Иван Иванов"
-                     oninput="clearNameError()"
-                     class="w-full bg-[#240206] border border-[#DFB254]/60 rounded px-3 py-2 text-xs text-white placeholder-[#DFB254]/40 focus:outline-none focus:border-[#DFB254] focus:ring-1 focus:ring-[#DFB254] transition shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
+              <p class="text-[10px] text-[#FFE8B6]/75 mb-1.5 leading-snug">
+                Если придёте с семьёй или парой — перечислите всех через запятую:
+              </p>
+              <textarea id="guestName" rows="2"
+                        placeholder="Например: Иван Иванов, Мария Иванова, Алексей"
+                        oninput="clearNameError(); autoResizeGuestInput(this)"
+                        class="w-full bg-[#240206] border border-[#DFB254]/60 rounded px-3 py-2 text-xs text-white placeholder-[#DFB254]/40 focus:outline-none focus:border-[#DFB254] focus:ring-1 focus:ring-[#DFB254] transition shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] resize-none overflow-y-auto leading-relaxed"
+                        style="min-height: 52px; max-height: 145px;"></textarea>
 
               <!-- Luxury Korean Invitation Custom Validation Tooltip -->
               <div id="nameErrorTooltip" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 transition-all duration-300">
@@ -1272,7 +1276,7 @@
                   <svg class="w-4 h-4 fill-current text-[#DFB254] shrink-0" viewBox="0 0 24 24">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
                   </svg>
-                  <span class="text-xs font-semibold tracking-wide text-left">Пожалуйста, укажите ваше имя и фамилию</span>
+                  <span class="text-xs font-semibold tracking-wide text-left">Пожалуйста, укажите имена и фамилии гостей</span>
                 </div>
               </div>
             </div>
@@ -1286,12 +1290,12 @@
                 <label class="rsvp-option-card">
                   <input type="radio" name="attendance" value="yes" checked class="sr-only">
                   <span class="custom-radio"></span>
-                  <span class="option-text text-xs leading-tight">С радостью<br>приду</span>
+                  <span class="option-text text-xs leading-tight">С радостью<br>придём</span>
                 </label>
                 <label class="rsvp-option-card">
                   <input type="radio" name="attendance" value="no" class="sr-only">
                   <span class="custom-radio"></span>
-                  <span class="option-text text-xs leading-tight">К сожалению,<br>не смогу</span>
+                  <span class="option-text text-xs leading-tight">К сожалению,<br>не сможем</span>
                 </label>
               </div>
             </div>
@@ -1309,7 +1313,7 @@
         <div id="rsvpStatusContainer" class="hidden text-center py-2 space-y-3">
           <div id="savedStatusIcon"></div>
           <h4 id="savedStatusTitle" class="text-base font-bold gold-text-gradient">Присутствие подтверждено!</h4>
-          <p class="text-xs text-[#FFE8B6]">Гость: <strong id="savedGuestName" class="text-white"></strong></p>
+          <p class="text-xs text-[#FFE8B6]"><span id="savedGuestLabel">Гости:</span> <strong id="savedGuestName" class="text-white"></strong></p>
           <p id="savedStatusNote" class="text-[11px] text-[#F5EAD4] leading-relaxed max-w-[280px] mx-auto"></p>
           <div class="pt-2">
             <button id="editRSVPBtn" onclick="editRSVP()" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded border border-[#DFB254]/70 bg-[#240206] text-[#DFB254] hover:bg-[#38050D] text-[11px] font-semibold transition active:scale-95 cursor-pointer shadow-sm">
